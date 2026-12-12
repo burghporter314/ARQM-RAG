@@ -1,3 +1,4 @@
-from .extractor import Extractor
+from .extractor import Extractor, TextExtractor, PDFExtractor, WordExtractor
 
-[Extractor]
+__all__ = [Extractor, TextExtractor, PDFExtractor, WordExtractor]
+

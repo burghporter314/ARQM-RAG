@@ -3,33 +3,39 @@ from src.startup.data_reader.extractor import Extractor
 from weaviate.classes.config import Configure, Property, DataType
 from sentence_transformers import SentenceTransformer
 from weaviate.util import generate_uuid5
+from src.startup.configuration import Config
 
 class VectorUpload:
     def __init__(self, vector_store: VectorStore):
         self.vector_store = vector_store
+        self.param_config = Config()
 
-    def upload(self, Extractor):
+    def upload(self, extractor: Extractor):
+        '''
+        Allow for the uploading of embeddings to a generic vector database.
+        Right now, this only deals with Weaviate.
+        :param extractor: Generic Extractor for text to vector conversion
+        :return:
+        '''
 
-        with open("facts.txt") as f:
-            facts = [line.strip() for line in f if line.strip()]
+        facts = extractor.get_text()
 
-        embedder = SentenceTransformer("all-MiniLM-L6-v2")
+        embedder = SentenceTransformer(self.param_config.data["system"]["embedder"])
+
         vectors = embedder.encode(facts, normalize_embeddings=True)
 
-        # Connect to Weaviate Cloud
-        with weaviate.connect_to_weaviate_cloud(
-                cluster_url=weaviate_url,
-                auth_credentials=Auth.api_key(weaviate_api_key),
-        ) as client:
+        store = self.vector_store.get_connection()
 
-            if not client.collections.exists(COLLECTION):
-                client.collections.create(
+        try:
+            COLLECTION = self.param_config.data["weaviate"]["collection"]
+            if not store.collections.exists(COLLECTION):
+                store.collections.create(
                     COLLECTION,
                     vectorizer_config=Configure.Vectorizer.none(),
                     properties=[Property(name="text", data_type=DataType.TEXT)],
                 )
 
-            facts_col = client.collections.get(COLLECTION)
+            facts_col = store.collections.get(COLLECTION)
 
             with facts_col.batch.dynamic() as batch:
                 for text, vec in zip(facts, vectors):
@@ -37,3 +43,5 @@ class VectorUpload:
 
             if facts_col.batch.failed_objects:
                 print("Some objects failed:", facts_col.batch.failed_objects[:3])
+        finally:
+            store.close()

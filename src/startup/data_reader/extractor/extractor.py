@@ -4,7 +4,7 @@ class Extractor(Protocol):
     '''
     Defines the interface for a basic textual extractor
     '''
-    def get_text(self) -> str: ...
+    def get_text(self) -> list[str]: ...
 
 
 class PDFExtractor:
@@ -12,7 +12,9 @@ class PDFExtractor:
     Implementation of the Extractor Protocol for a pdf Extractor
     '''
     def get_text(self) -> str:
-        return ""
+        with open("facts.txt") as f:
+            facts = [line.strip() for line in f if line.strip()]
+        return []
 
 
 class WordExtractor:
@@ -20,7 +22,7 @@ class WordExtractor:
     Implementation of the Extractor Protocol for a word Extractor
     '''
     def get_text(self) -> str:
-        return ""
+        return []
 
 
 class TextExtractor:
@@ -28,4 +30,4 @@ class TextExtractor:
     Implementation of the Extractor Protocol for a text Extractor
     '''
     def get_text(self) -> str:
-        return ""
+        return []

@@ -1,4 +1,5 @@
 [system]
     model="GPT-OSS"
+    embedder="all-MiniLM-L6-v2"
 [weaviate]
     collection="Facts"

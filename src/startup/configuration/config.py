@@ -1,4 +1,6 @@
 import tomllib
+from dotenv import load_dotenv
+import os
 
 from src.data_preparation import DATA_DIRECTORY
 
@@ -10,6 +12,8 @@ class Config:
         with open(DATA_DIRECTORY, 'rb') as f:
             self.data = tomllib.load(f)
 
+        load_dotenv()
+
     def get_param(self, param):
         '''
         Returns an association with a key associated with self.data
@@ -17,6 +21,14 @@ class Config:
         :return: The value associated with the key
         '''
         return self.data[param] if self.data[param] else ""
+
+    def get_env(self, param):
+        '''
+        Return the environment variable associated with the param passed in
+        :param param:
+        :return: the value associated with the key (environment variable)
+        '''
+        return os.environ[param]
 
     def __str__(self):
         return f"{self.data}"
