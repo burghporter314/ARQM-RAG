@@ -2,7 +2,7 @@ import tomllib
 from dotenv import load_dotenv
 import os
 
-from src.data_preparation import DATA_DIRECTORY
+from src.configuration import DATA_DIRECTORY
 
 class Config:
     def __init__(self):

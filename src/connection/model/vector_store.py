@@ -1,10 +1,10 @@
 from typing import Protocol
 import weaviate
 from weaviate.classes.init import Auth
-from src.startup.configuration import Config
-
+from src.configuration.system import Config
 
 class VectorStore(Protocol):
+    def __init__(self) -> None: ...
     '''
     Defines the interface for a basic store
     '''

@@ -1,4 +1,6 @@
 from typing import Protocol
+from src.configuration import TEXT_REPOSITORY
+import glob
 
 class Extractor(Protocol):
     '''
@@ -12,8 +14,6 @@ class PDFExtractor:
     Implementation of the Extractor Protocol for a pdf Extractor
     '''
     def get_text(self) -> str:
-        with open("facts.txt") as f:
-            facts = [line.strip() for line in f if line.strip()]
         return []
 
 
@@ -30,4 +30,12 @@ class TextExtractor:
     Implementation of the Extractor Protocol for a text Extractor
     '''
     def get_text(self) -> str:
-        return []
+
+        results = []
+
+        for dir in glob.glob(TEXT_REPOSITORY + "/*.txt"):
+            in_stream = open(dir)
+            lines = [line.strip() for line in in_stream if line.strip()]
+            results.extend(lines)
+
+        return results

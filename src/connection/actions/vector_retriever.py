@@ -1,16 +1,16 @@
-from .vector_store import VectorStore
-from src.startup.data_reader.extractor import Extractor
-from src.startup.configuration import Config
+from src.connection.model import VectorStore
+from src.configuration.system import Config
 from weaviate.classes.query import MetadataQuery
 from sentence_transformers import SentenceTransformer
+from src.connection.model import WeaviateStore
 import ollama
 
 class VectorRetriever:
-    def __init__(self, vector_store: VectorStore):
+    def __init__(self, vector_store: VectorStore = WeaviateStore()):
         self.vector_store = vector_store
         self.param_config = Config()
 
-    def retrieve(self, extractor: Extractor):
+    def retrieve(self):
 
         COLLECTION = self.param_config.data["weaviate"]["collection"]
         LLM_MODEL = self.param_config.data["system"]["model"]
