@@ -32,27 +32,7 @@ class VectorRetriever:
                 )
                 return [(o.properties["text"], o.metadata.distance) for o in res.objects]
 
-            def ask(question):
-                hits = retrieve(question)
-                context = "\n".join(f"- {text}" for text, _ in hits)
-                response = ollama.chat(
-                    model=LLM_MODEL,
-                    messages=[
-                        {
-                            "role": "system",
-                            "content": "Answer using only the facts provided. If the facts don't contain the answer, say you don't know."
-                        },
-                        {
-                            "role": "user",
-                            "content": f"<facts>\n{context}\n</facts>\n\nQuestion: {question}",
-                        }
-                    ]
-                )
-                return response["message"]["content"]
-
-            for text, dist in retrieve(QUESTION):
-                print(f"{dist:.3f} {text}")
-
-            print(ask(QUESTION))
         finally:
             store.close()
+        for text, dist in retrieve(QUESTION):
+            print(f"{dist:.3f} {text}")
